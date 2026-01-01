@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>حاسبة الراتب التقاعدي للمعلمين</title>
+
+<style>
+body{
+    font-family: Tahoma, Arial;
+    background:#f2f4f7;
+    margin:0;
+    padding:10px;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+}
+.box{
+    background:#fff;
+    padding:18px;
+    max-width:920px;
+    width:100%;
+    margin:auto;
+    border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.08);
+}
+h2{ text-align:center; margin:6px 0; }
+.subtitle{
+    text-align:center;
+    color:#666;
+    font-size:14px;
+    margin-bottom:14px;
+}
+.section{
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:14px;
+    margin-bottom:12px;
+    background:#fafafa;
+}
+.section-title{
+    font-weight:bold;
+    margin-bottom:10px;
+    color:#1f2937;
+}
+label{ display:block; margin-top:10px; font-weight:bold; }
+select,button{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    font-size:14px;
+}
+.date-row{ display:flex; gap:8px; }
+.date-col{ width:33.33%; }
+.date-col span{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:3px;
+    text-align:center;
+}
+button{
+    margin-top:14px;
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    border-radius:8px;
+    font-size:15px;
+}
+button:hover{ background:#1d4ed8; }
+.result{
+    margin-top:14px;
+    background:#eef6ff;
+    padding:14px;
+    border-radius:8px;
+    line-height:1.8;
+}
+.alert{
+    margin-top:10px;
+    padding:10px;
+    background:#fff3cd;
+    border:1px solid #ffe69c;
+    border-radius:6px;
+    color:#856404;
+    font-size:14px;
+}
+.notice{
+    margin-top:14px;
+    font-size:13px;
+    color:#555;
+    line-height:1.6;
+    border-top:1px dashed #ddd;
+    padding-top:10px;
+}
+.footer{
+    margin-top:10px;
+    font-size:13px;
+    text-align:center;
+    color:#444;
+}
+.footer a{ color:#2563eb; text-decoration:none; }
+.footer a:hover{ text-decoration:underline; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>حاسبة الراتب التقاعدي للمعلمين</h2>
+<div class="subtitle">أداة تقديرية لحساب مدة الخدمة والحقوق التقاعدية</div>
+
+<div class="section">
+<div class="section-title">بيانات التعيين</div>
+<label>تاريخ بداية التعيين (هجري)</label>
+<div class="date-row">
+    <div class="date-col"><span>السنة</span><select id="hYear"></select></div>
+    <div class="date-col"><span>الشهر</span><select id="hMonth"></select></div>
+    <div class="date-col"><span>اليوم</span><select id="hDay"></select></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">بيانات الراتب</div>
+
+<label>الرتبة</label>
+<select id="rank">
+    <option value="">اختر الرتبة</option>
+    <option value="assistant">مساعد معلم</option>
+    <option value="practitioner">معلم ممارس</option>
+    <option value="advanced">معلم متقدم</option>
+    <option value="expert">معلم خبير</option>
+</select>
+
+<label>الراتب الأساسي</label>
+<select id="salary">
+    <option value="">اختر الراتب الأساسي</option>
+</select>
+
+<small style="display:block;margin-top:6px;color:#555;line-height:1.5;">
+إذا لم تكن تعرف راتبك الأساسي، اختر الراتب الأعلى من راتبك الحالي؛
+إذ إن الراتب الأساسي يكون دائمًا أعلى من الراتب الصافي الذي تستلمه حاليًا.
+</small>
+</div>
+
+<button id="calcBtn" type="button">احسب</button>
+
+<div class="result" id="result" style="display:none"></div>
+
+<div class="notice">
+<strong>تنويه:</strong><br>
+مدة الخدمة المعروضة تقديرية وقد تزيد أو تنقص شهرًا.<br>
+وللاطلاع على مدة الخدمة الدقيقة والمعتمدة رسميًا، نوصي بزيارة موقع التأمينات الاجتماعية.
+<div style="margin-top:6px;">
+أقصى مدة خدمة معتمدة في الحساب التقاعدي هي <strong>480 شهرًا (40 سنة)</strong>،
+وأي زيادة بعد ذلك لا ترفع الراتب التقاعدي ولا تزيد مبلغ مكافأة نهاية الخدمة.
+</div>
+</div>
+
+<div class="footer">
+تصميم: <strong>أبو فراس</strong><br>
+<a href="mailto:mr.abdulrahmanaljaberi@gmail.com">mr.abdulrahmanaljaberi@gmail.com</a>
+</div>
+</div>
+
+<script>
+/* ====== ربط العناصر صراحة (حل جذري للجوال) ====== */
+const hYearEl  = document.getElementById('hYear');
+const hMonthEl = document.getElementById('hMonth');
+const hDayEl   = document.getElementById('hDay');
+const rankEl   = document.getElementById('rank');
+const salaryEl = document.getElementById('salary');
+const resultEl = document.getElementById('result');
+const calcBtn  = document.getElementById('calcBtn');
+
+/* ====== أقدم تاريخ = 1/1/1407 ====== */
+for(let y=1407;y<=1460;y++) hYearEl.add(new Option(y,y));
+for(let m=1;m<=12;m++) hMonthEl.add(new Option(m,m));
+for(let d=1;d<=30;d++) hDayEl.add(new Option(d,d));
+hYearEl.value=1407; hMonthEl.value=1; hDayEl.value=1;
+
+/* ====== سلم الرواتب ====== */
+const salaryTable={
+assistant:[5200,5500,5800,6100,6400,6700,7000,7320,7640,7960,8280,8600,8920,9260,9600,9940,10280,10620,10960,11320,11680,12040,12400,12760,13120,13500,13880,14260,14640,15020,15400,15800,16200,16600,17000,17400],
+practitioner:[7570,8070,8570,9070,9570,10070,10570,11090,11610,12130,12650,13170,13690,14230,14770,15310,15850,16390,16930,17470,18010,18550,19090,19630,20170,20710,21250],
+advanced:[9950,10490,11030,11570,12110,12650,13190,13750,14310,14870,15430,15990,16550,17130,17710,18290,18870,19450,20030,20610,21190,21770],
+expert:[12650,13250,13850,14450,15050,15650,16250,16870,17490,18110,18730,19350,19970,20610,21250,21890,22530,23170]
+};
+
+function updateSalaries(){
+  salaryEl.innerHTML="<option value=''>اختر الراتب الأساسي</option>";
+  if(!rankEl.value) return;
+  salaryTable[rankEl.value].forEach(v=>{
+      salaryEl.add(new Option(v.toLocaleString()+" ريال", v));
+  });
+}
+rankEl.addEventListener('change', updateSalaries);
+
+/* ====== قاعدة التحويل (Anchor) ======
+   1 / 1 / 1407 هـ  ←→  6 سبتمبر 1986 م
+   ملاحظة: الشهر في JS يبدأ من 0، لذا سبتمبر = 8
+*/
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const ANCHOR_GREG = new Date(1986, 8, 6); // 1986-09-06
+const ANCHOR_HY = 1407;
+
+/* ====== طول شهور هجري إداري (30/29 بالتناوب) ====== */
+function hijriMonthDays(m){
+  return (m % 2 === 1) ? 30 : 29;
+}
+
+/* ====== تحويل هجري → ميلادي تقريبي مبني على Anchor + (11 يوم لكل سنة) ====== */
+function hijriToGregorianApprox(hy, hm, hd){
+  const yDiff = hy - ANCHOR_HY;
+
+  let daysInYear = 0;
+  for(let m=1; m<hm; m++) daysInYear += hijriMonthDays(m);
+  daysInYear += (hd - 1);
+
+  const hijriDays = (yDiff * 354) + daysInYear;
+  const extraDays = yDiff * 11;
+
+  return new Date(ANCHOR_GREG.getTime() + (hijriDays + extraDays) * MS_PER_DAY);
+}
+
+function calculate(){
+  const startY = +hYearEl.value;
+  const startM = +hMonthEl.value;
+  const startD = +hDayEl.value;
+  const sal = +salaryEl.value;
+  const r = rankEl.value;
+
+  if(!startY||!startM||!startD||!sal||!r){
+      alert("يرجى إدخال جميع البيانات");
+      return;
+  }
+
+  // بداية الخدمة (من إدخال المستخدم بالهجري)
+  const startG = hijriToGregorianApprox(startY, startM, startD);
+
+  // تاريخ اليوم (من المتصفح) - ثابت على كل الأجهزة
+  const today = new Date();
+
+  // فرق الأيام ميلادي
+  let diffDays = Math.floor((today - startG) / MS_PER_DAY);
+  if(diffDays < 0) diffDays = 0;
+
+  // إضافة فرق الهجري (11 يوم لكل سنة خدمة) - حسب طلبك
+  const yearsApprox = diffDays / 365;
+  const adjustedDays = diffDays + (yearsApprox * 11);
+
+  // تحويل إلى أشهر (إداري)
+  let serviceMonths = Math.floor(adjustedDays / 30);
+
+  // حدود النظام
+  if(serviceMonths > 480) serviceMonths = 480;
+
+  const years = Math.floor(serviceMonths/12);
+  const pension = Math.floor((serviceMonths/480) * sal);
+
+  // مكافأة نهاية الخدمة (حسب الجدول) * عدد سنوات الخدمة
+  let base;
+  if(years < 26) base = {assistant:1500, practitioner:1600, advanced:1700, expert:2000}[r];
+  else if(years < 31) base = {assistant:2000, practitioner:2100, advanced:2200, expert:2500}[r];
+  else base = {assistant:3000, practitioner:3100, advanced:3200, expert:3500}[r];
+
+  const reward = base * years;
+
+  let warning='';
+  if(serviceMonths < 300){
+      warning = `<div class="alert">
+      متبقي لك <strong>${300-serviceMonths}</strong> شهر للتقاعد، ولا يمكنك التقاعد حاليًا.
+      </div>`;
+  }
+
+  resultEl.style.display="block";
+  resultEl.innerHTML=`
+  <strong>مدة الخدمة:</strong> ${serviceMonths} شهر (${years} سنة)<br>
+  <strong>الراتب التقاعدي التقريبي:</strong> ${pension.toLocaleString()} ريال<br>
+  <strong>مكافأة نهاية الخدمة:</strong> ${reward.toLocaleString()} ريال
+  ${warning}
+  `;
+}
+
+calcBtn.addEventListener('click', calculate);
+</script>
+
+</body>
+</html>
